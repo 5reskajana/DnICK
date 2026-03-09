@@ -1,0 +1,86 @@
+Django starter
+->creating a new python project
+->installment od django (pip install django)
+->creatng a new project (django-admin startproject projectName(isto so direktoriumot))
+->pozicioniranje vo proektot (cd projectName)
+->creating an app (python manage.py startapp appName)
+->vo settings vo direktoriumot na proektot, vo installed apps da se dodade ko string 
+novata app shto se kreira pr 
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    ...
+    'appName',
+]
+->za start na app: python manage.py runserver
+--------------------------------------------
+Django modeli (models.py)
+->tipovi na promenlivi:
+*primary key: (obichno avtomatski se dodeluvaat) 
++unikatnost na atr: models.nekojField(unique=True)
+*foreign key: models.ForeignKey(Klasa, on_delete=models.CASCADE)
+
+*karakterni fields: models.CharField(max_length=#)
+*celobrojni fields: models.IntegerField()
+*datum fields: models.DateField()
+*bool fields: models.BooleanField() //mozhe da se stavi i pr. default=False
+*sliki fields: models.ImageField(upload_to="pateka_za_photos/", null=True, blank=True)
+*decimalni fields: models.DecimalField(max_digits=#, decimal_places=#)
+
+->klasi: class ImeNaKlasa(models.Model): ...
+
+->user klasa: from django.contrib.auth.models import User
+
+->nesho ko enumeracija(vnatre vo klasa): 
+RANK_CHOICES = [
+        ("J", "Junior"),
+        ("I", "Intermediate"),
+        ("S", "Senior")
+    ]
+
+choice = models.CharField(max_length=1, choices=RANK_CHOICES)
+
+--------------------------------------------
+Admin (admin.py)
+from .models import klasa1, klasa2 .....
+
+->inline dodavanje
+class KlasaDodavanjeInline(admin.TabularInline):
+    model = KlasaDodavanje
+    extra = 0
+
+*po vaka kreiran del, vo klasata za admin na soodvetniot del pokraj atributite shto vekje gi sodrzhi
+*se dodava inline delov sho beshe kreirano pogore
+primer:
+class AirlineAdmin(admin.ModelAdmin):
+    list_display = ("name","god_osnovanje" ,"nadvor_od_Evropa")
+    inlines = [KlasaDodavanjeInline]
+
+*iminjata tuka kako strings sho se vo list_display mora da se isti so iminjata na atributite vo modelot
+
+->exclude = ("korisnik",) // go krie user field od admin form "korisnnik se dodeluva avtomatski"
+
+-> vo glavno drugite dopolnitelni requirements se pravat so override na admin delot
+primer:
+ def save_model()
+ def has_change_permission()
+ def has_delete_permission()
+ ...
+
+->na kraj se sho kje e dodaeno ko KlasaAdmin ovde treba da se dodade so:
+admin.site.register(Klasa, KlasaAdmin)
+
+->ili ako nemame dodadeno del za admin tuka samo klasara prethodno definirana vo modellite
+admin.site.register(Klasa)
+
+--------------------------------------------
+Migracii
+-> vnatre vo direktoriumot kaj sho e the app: python manage.py makemigrations
+*ova treba da se runnova pri sekoja promena na nekoj od modelite vo data bazata
+->step 2:  python manage.py migrate 
+**
+Migrations are required when you modify the models, not the admin configuration.
+--------------------------------------------
+Admin panel
+->za kreiranje na admin: python manage.py createsuperuser
+*setiranje username, pasw etc etc..
